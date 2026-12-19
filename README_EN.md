@@ -23,6 +23,13 @@ An **Antigravity MCP App Plugin** that turns your study plan and engineering pro
 
 ## Quick Install
 
+### One-Sentence Install (Ask Antigravity)
+Paste this directly into Antigravity:
+```text
+Please install the Antigravity plugin from https://github.com/firehappy123/antigravity-career-roadmap by cloning it to a temporary folder and running the installer script for my OS (scripts/install.ps1 on Windows, scripts/install.sh on macOS/Linux), then let me know when it's ready.
+```
+
+### Manual CLI Install
 Requires **Node.js 20+** and **Antigravity**.
 
 ```bash

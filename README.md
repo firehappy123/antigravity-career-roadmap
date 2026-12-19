@@ -59,11 +59,19 @@
 
 ## 📦 一分钟安装
 
+### 方式零：一句话让 Antigravity 自动安装（最省事，推荐）
+
+直接复制下面这句话发给你的 Antigravity：
+
+```text
+请帮我安装 Antigravity 插件 https://github.com/firehappy123/antigravity-career-roadmap ：先把它克隆到临时目录，再根据我的操作系统执行对应的安装脚本（Windows 运行 scripts/install.ps1，macOS/Linux 运行 scripts/install.sh），安装完成后提醒我重启 Antigravity。
+```
+
 ### 环境要求
 - 已安装 **Antigravity** 桌面端
 - 已安装 **Node.js 20+**
 
-### 方式一：一键脚本安装（推荐）
+### 方式一：命令行一键安装
 
 **Windows (PowerShell)：**
 ```powershell
