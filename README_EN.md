@@ -6,6 +6,14 @@ An **Antigravity MCP App Plugin** that turns your study plan and engineering pro
 
 [中文文档](README.md)
 
+## Screenshots
+
+### Cross-Subject Knowledge Graph
+![Knowledge Graph](docs/screenshots/02_knowledge_graph.png)
+
+### Engineering Projects & Resume STAR Metrics
+![Projects Board](docs/screenshots/03_projects_board.png)
+
 ## Features
 - **Interactive Knowledge Graph (MCP App)**: Opens in Antigravity's left sidebar (`global`) or side pane (`aux_pane`). Visualize prerequisites and cross-subject connections across 5 mastery levels (`not_started` → `learning` → `theory` → `engineering` → `interview_ready`).
 - **Engineering Projects & Resume STAR Metrics**: Track project milestones linked to knowledge nodes and log before/after benchmark metrics.

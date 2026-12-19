@@ -10,6 +10,21 @@
 
 ---
 
+## 🖼️ 界面预览
+
+### 1. 跨学科知识图谱（前置依赖 + 跨科连通高亮 + 详情抽屉）
+![跨学科知识图谱](docs/screenshots/02_knowledge_graph.png)
+
+### 2. 工程项目里程碑 & 简历 STAR 性能指标库
+![工程项目看板](docs/screenshots/03_projects_board.png)
+
+### 3. 轻量右侧进度栏效果（可选联动液态玻璃侧栏）
+<p align="center">
+  <img src="docs/screenshots/01_right_rail.png" alt="右侧进度栏" width="320" />
+</p>
+
+---
+
 ## ✨ 为什么做这个插件？
 
 很多同学用 AI 学专业课、刷算法、准备实习和校招时，都会遇到同一个痛点：
