@@ -1,0 +1,12 @@
+{
+  "name": "career-roadmap",
+  "displayName": "学习与工程进度",
+  "version": "1.0.0",
+  "description": "An Antigravity MCP App plugin for cross-subject knowledge graph, engineering project milestones, and progress-aware AI tutoring.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开我的学习进度看板，告诉我今天最该推进哪 3 个知识点",
+    "根据我的专业和求职目标，帮我定制一套跨科学习知识图谱",
+    "结合我当前学习中或有薄弱点的知识点，给我做一次模拟面试并自动更新进度"
+  ]
+}

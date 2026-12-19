@@ -1,0 +1,23 @@
+{
+  "name": "antigravity-career-roadmap",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Cross-subject learning roadmap, engineering project tracker & progress-aware AI tutor plugin (MCP App) for Antigravity",
+  "license": "MIT",
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "start": "node server/index.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
