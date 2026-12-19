@@ -209,9 +209,9 @@ server.registerTool(
   'switch_template',
   {
     title: '切换学习路线模板',
-    description: '一键切换内置学习路线模板（cpp-edge: C++底层与端侧 / backend: 后端高并发 / ai-algo: AI大模型与算法）。切换前会自动备份当前 roadmap.json 到 roadmap.backup.json。',
+    description: '一键切换内置学习路线模板（cpp-edge: C++底层与端侧 / backend: 后端高并发 / ai-algo: AI大模型与算法 / kaoyan-408: 考研408四科）。切换前会自动备份当前 roadmap.json 到 roadmap.backup.json。',
     inputSchema: {
-      templateId: z.enum(['cpp-edge', 'backend', 'ai-algo']).describe('模板 ID'),
+      templateId: z.enum(['cpp-edge', 'backend', 'ai-algo', 'kaoyan-408']).describe('模板 ID'),
     },
   },
   async ({ templateId }) => {

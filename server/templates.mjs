@@ -2,11 +2,13 @@ export const TEMPLATE_LIST = [
   { id: 'cpp-edge', name: 'C++ 底层 / 端侧与软硬协同', description: '适合目标 C++ 系统开发、嵌入式、端侧 AI 推理部署方向的同学' },
   { id: 'backend', name: '后端开发与高并发系统（Go / Java）', description: '适合目标互联网后端、分布式存储与云原生开发方向的同学' },
   { id: 'ai-algo', name: 'AI / 大模型算法与应用工程', description: '适合目标大模型微调、Agent/RAG 工程或算法岗实习的同学' },
+  { id: 'kaoyan-408', name: '考研 408 / 计算机核心四科', description: '数据结构 + 计算机组成原理 + 操作系统 + 计算机网络（含跨科综合连线）' },
 ];
 
 export function createRoadmapFromTemplate(templateId = 'cpp-edge') {
   if (templateId === 'backend') return createBackendTemplate();
   if (templateId === 'ai-algo') return createAiAlgoTemplate();
+  if (templateId === 'kaoyan-408') return createKaoyan408Template();
   return createCppEdgeTemplate();
 }
 
@@ -237,5 +239,64 @@ function createAiAlgoTemplate() {
       },
     ],
     activityLog: [{ id: 'log-init', timestamp: now, actor: 'system', type: 'init', message: '已初始化「AI / 大模型算法与应用工程」学习图谱模板' }],
+  };
+}
+
+function createKaoyan408Template() {
+  const now = new Date().toISOString();
+  return {
+    version: 1,
+    templateId: 'kaoyan-408',
+    updatedAt: now,
+    profile: { name: '考研 408 · 计算机核心四科', targetRole: '跨科打通数据结构 · 计组 · OS · 计网', graduationYear: 2028, currentPhaseId: 'phase-1' },
+    phases: [
+      { id: 'phase-1', title: '一轮基础扫盲', timeframe: '基础期', goal: '按跨科脉络吃透四科核心概念与课后题。' },
+      { id: 'phase-2', title: '二轮强化与跨科综合', timeframe: '强化期', goal: '攻克 TLB+Cache+页表、PV 同步、OSPF/TCP 等高频综合大题。' },
+      { id: 'phase-3', title: '三轮真题限时冲刺', timeframe: '冲刺期', goal: '近 10 年真题限时二刷，薄弱点清零。' },
+    ],
+    domains: [
+      { id: 'core', name: '数据结构', shortName: '数据结构', color: '#3b82f6', description: '线性表、树、图、查找与排序及算法手写' },
+      { id: 'cpp-linux', name: '计算机组成原理', shortName: '计组', color: '#10b981', description: '数据表示、Cache 映射、CPU 流水线与 IO 中断' },
+      { id: 'edge-hw', name: '操作系统', shortName: '操作系统', color: '#f59e0b', description: '进程调度、PV 同步、虚拟内存与文件系统' },
+      { id: 'soft-eng', name: '计算机网络', shortName: '计网', color: '#8b5cf6', description: '链路层、IP 子网路由与 TCP 拥塞控制' },
+    ],
+    nodes: [
+      { id: 'ds-linear', domainId: 'core', phaseId: 'phase-1', title: '线性表、栈、队列与 KMP', status: 'learning', mastery: 25, priority: 1, summary: '顺序表/链表复杂度、栈递归、循环队列与 KMP nextval。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'ds-tree', domainId: 'core', phaseId: 'phase-1', title: '二叉树、AVL、红黑树与 B/B+ 树', status: 'not_started', mastery: 0, priority: 1, summary: '非递归遍历、哈夫曼树、平衡树旋转与 B+ 树阶数计算。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'ds-graph', domainId: 'core', phaseId: 'phase-1', title: '图遍历、最短路与关键路径', status: 'not_started', mastery: 0, priority: 1, summary: 'BFS/DFS、Dijkstra/Floyd、Prim/Kruskal 与拓扑排序。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'co-data', domainId: 'cpp-linux', phaseId: 'phase-1', title: '补码运算与 IEEE754 浮点数', status: 'not_started', mastery: 0, priority: 1, summary: '溢出判断、ALU 与 IEEE754 规格化/非规格化表示。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'co-cache', domainId: 'cpp-linux', phaseId: 'phase-1', title: '存储层次、Cache 映射与替换', status: 'not_started', mastery: 0, priority: 1, summary: '直接/组相联地址拆分、写直达/写回与命中率。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'co-cpu', domainId: 'cpp-linux', phaseId: 'phase-2', title: '指令系统、数据通路与五段流水线', status: 'not_started', mastery: 0, priority: 1, summary: '寻址方式、数据/控制冒险与旁路转发。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'os-proc', domainId: 'edge-hw', phaseId: 'phase-1', title: '进程调度、PV 同步与死锁', status: 'not_started', mastery: 0, priority: 1, summary: '经典 PV 同步大题、银行家算法与死锁四条件。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'os-vm', domainId: 'edge-hw', phaseId: 'phase-2', title: '多级页表、TLB 与请求分页虚拟内存', status: 'not_started', mastery: 0, priority: 1, summary: '虚实地址翻译、缺页中断与 LRU/Clock 置换。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'os-fs', domainId: 'edge-hw', phaseId: 'phase-2', title: '文件系统、inode 混合索引与磁盘调度', status: 'not_started', mastery: 0, priority: 2, summary: '混合索引最大文件计算、硬软链接与 SCAN 调度。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'cn-ip', domainId: 'soft-eng', phaseId: 'phase-2', title: '网络层：IP 分片、CIDR 与 OSPF/BGP', status: 'not_started', mastery: 0, priority: 1, summary: '子网划分、最长前缀匹配与路由协议。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+      { id: 'cn-tcp', domainId: 'soft-eng', phaseId: 'phase-2', title: '传输层：TCP 握手、流量与拥塞控制', status: 'not_started', mastery: 0, priority: 1, summary: '慢开始、拥塞避免、快重传与超时重传计算。', targetChecklist: [], notes: '', weaknesses: [], lastStudiedAt: null },
+    ],
+    edges: [
+      { from: 'ds-tree', to: 'os-fs', type: 'relates_to', reason: 'B/B+ 树与多级索引结构直接对应文件系统 inode 检索' },
+      { from: 'ds-graph', to: 'cn-ip', type: 'relates_to', reason: 'OSPF 链路状态路由底层即为 Dijkstra 最短路算法' },
+      { from: 'co-cache', to: 'os-vm', type: 'relates_to', reason: '408 必考跨科综合：TLB + 页表 + Cache 联合访存过程' },
+      { from: 'co-cpu', to: 'co-cache', type: 'prerequisite', reason: '理解指令周期才能算准 Cache 缺失开销' },
+      { from: 'cn-ip', to: 'cn-tcp', type: 'prerequisite', reason: '理解 IP 分片与 MTU 才能吃透 TCP MSS 与拥塞控制' },
+    ],
+    projects: [
+      {
+        id: 'proj-408-exams',
+        title: '408 真题通关与错题清零计划',
+        phaseId: 'phase-2',
+        status: 'planned',
+        repoPath: '',
+        summary: '结合跨科知识图谱攻克近 10 年 408 真题与综合大题。',
+        linkedNodeIds: ['ds-tree', 'ds-graph', 'co-cache', 'os-proc', 'os-vm', 'cn-tcp'],
+        milestones: [
+          { id: 'm1', title: '四科一轮基础 + 课后题过完', done: false },
+          { id: 'm2', title: '近 10 年真题限时一刷并记录薄弱点', done: false },
+          { id: 'm3', title: '错题本二刷清零', done: false },
+        ],
+        metrics: [],
+      },
+    ],
+    activityLog: [{ id: 'log-init', timestamp: now, actor: 'system', type: 'init', message: '已初始化「考研 408 / 计算机核心四科」学习图谱模板' }],
   };
 }

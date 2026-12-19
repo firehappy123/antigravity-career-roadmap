@@ -213,7 +213,27 @@ export const RoadmapApp: React.FC = () => {
           </div>
           <div className="brand-sub">目标：{roadmap.profile.targetRole}</div>
         </div>
-        <nav className="tabs">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {payload.templates && payload.templates.length > 0 && (
+            <select
+              className="select"
+              title="切换内置学习路线模板"
+              value={(roadmap as any).templateId || 'cpp-edge'}
+              onChange={(e) => {
+                const nextTpl = e.target.value;
+                if (window.confirm('切换路线模板会重置当前进度（原数据会自动备份到 roadmap.backup.json），确定切换吗？')) {
+                  void callToolAndRefresh('switch_template', { templateId: nextTpl }, '已切换学习路线模板！');
+                }
+              }}
+            >
+              {payload.templates.map((t) => (
+                <option key={t.id} value={t.id}>
+                  模板：{t.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <nav className="tabs">
           {(
             [
               ['dashboard', '总览'],
@@ -231,6 +251,7 @@ export const RoadmapApp: React.FC = () => {
             </button>
           ))}
         </nav>
+        </div>
       </header>
 
       <main className="main-content">

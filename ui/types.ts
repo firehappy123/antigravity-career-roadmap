@@ -121,10 +121,11 @@ export interface RoadmapSummary {
 }
 
 export interface AppPayload {
-  roadmap: RoadmapData;
+  roadmap: RoadmapData & { templateId?: string };
   summary: RoadmapSummary;
   statusLabels: Record<NodeStatus, string>;
   statusOrder: NodeStatus[];
+  templates?: Array<{ id: string; name: string; description: string }>;
   initialView?: 'dashboard' | 'graph' | 'projects' | 'log';
   focusNodeId?: string | null;
   focusProjectId?: string | null;
