@@ -71,8 +71,71 @@ function formatSummaryText(payload) {
 
 const server = new McpServer({
   name: 'career-roadmap',
-  version: '1.0.0',
+  version: '1.1.0',
 });
+
+function generateStudySnapshotMarkdown(roadmap, summary) {
+  const curPhase = roadmap.phases.find((p) => p.id === roadmap.profile?.currentPhaseId);
+  const mastered = roadmap.nodes.filter((n) => n.status === 'theory' || n.status === 'engineering' || n.status === 'interview_ready');
+  const active = roadmap.nodes.filter((n) => n.status === 'learning' || (n.weaknesses && n.weaknesses.length > 0));
+  const nodeMap = new Map(roadmap.nodes.map((n) => [n.id, n]));
+
+  const lines = [
+    `# 个人学习与工程进度快照（供 Gemini / NotebookLM 靶向复习）`,
+    ``,
+    `- **学习画像**：${roadmap.profile?.name || ''} | 目标：${roadmap.profile?.targetRole || ''}`,
+    `- **当前阶段**：${curPhase ? `${curPhase.title}（${curPhase.timeframe}）— ${curPhase.goal}` : '未设置'}`,
+    `- **总体掌握度**：${summary.avgMastery}%（工程/面试就绪 ${(summary.statusCounts.engineering || 0) + (summary.statusCounts.interview_ready || 0)}/${summary.totalNodes}，工程里程碑 ${summary.doneMilestones}/${summary.totalMilestones}）`,
+    `- **快照生成时间**：${new Date().toISOString().slice(0, 16).replace('T', ' ')}`,
+    ``,
+    `## 一、 我已掌握/学过的科目（请优先用这些做跨科类比，不要重复讲基础）`,
+    ...(mastered.length
+      ? mastered.map((n) => `- [${n.id}] **${n.title}**（${STATUS_LABELS[n.status]} ${n.mastery}%）${n.notes ? `：${n.notes.replace(/\n/g, ' ')}` : ''}`)
+      : ['- 暂无已达理论理解以上的节点']),
+    ``,
+    `## 二、 当前正在推进 & 薄弱点（请重点针对以下内容出题、串讲或生成播客）`,
+    ...(active.length
+      ? active.map(
+          (n) =>
+            `- [${n.id}] **${n.title}**（${STATUS_LABELS[n.status]} ${n.mastery}%）` +
+            (n.weaknesses?.length ? ` | **薄弱点**：${n.weaknesses.join('；')}` : '')
+        )
+      : ['- 当前暂无标记薄弱点']),
+    ``,
+    `## 三、 今日最推荐推进的 3 个节点`,
+    ...summary.recommended
+      .slice(0, 3)
+      .map((r, i) => `${i + 1}. [${r.id}] **${r.title}**（${STATUS_LABELS[r.status]} ${r.mastery}%）— ${r.reason}`),
+    ``,
+    `## 四、 跨学科连通关系（请多做跨科串讲）`,
+    ...(roadmap.edges || []).slice(0, 20).map((e) => {
+      const src = nodeMap.get(e.from)?.title || e.from;
+      const dst = nodeMap.get(e.to)?.title || e.to;
+      return `- ${src} ${e.type === 'prerequisite' ? '──▶(前置)' : '↔(跨科)'} ${dst}：${e.reason}`;
+    }),
+    ``,
+    `## 五、 工程项目进度`,
+    ...(roadmap.projects || []).map((p) => {
+      const done = (p.milestones || []).filter((m) => m.done).length;
+      const tot = (p.milestones || []).length;
+      return `- **${p.title}**（${done}/${tot} 里程碑）：${p.summary}`;
+    }),
+    ``,
+    `---`,
+    `## 🤖 给 Gemini / NotebookLM 的复习协作指令`,
+    `1. **在 NotebookLM 中**：请将本文件与课程 PPT/教材 PDF 一起作为来源（Source）。生成学习指南、测验或音频播客时，请跳过我已熟练的内容，重点围绕「二、正在推进与薄弱点」出题并结合「四、跨学科连通关系」做串讲。`,
+    `2. **在 Gemini 聊天中复习结束时**：当我说“结算进度”时，请只输出如下 JSON 代码块，方便我一键粘贴回本地进度看板同步：`,
+    '```json',
+    `{`,
+    `  "updates": [`,
+    `    { "nodeId": "填写上面中括号里的ID", "status": "learning|theory|engineering|interview_ready", "mastery": 65, "appendNote": "本轮收获", "addWeakness": "新暴露的薄弱点(可选)" }`,
+    `  ],`,
+    `  "sessionSummary": "一句话总结本次复习内容"`,
+    `}`,
+    '```',
+  ];
+  return lines.join('\n');
+}
 
 server.registerResource(
   'career-roadmap-app',
@@ -566,6 +629,113 @@ server.registerTool(
     store.save(roadmap);
     return {
       content: [{ type: 'text', text: `已记录学习复盘：${summary}${noteTarget}` }],
+      structuredContent: buildFullPayload(),
+    };
+  }
+);
+
+server.registerTool(
+  'export_study_snapshot',
+  {
+    title: '导出 Gemini / NotebookLM 复习快照',
+    description:
+      '生成一份结构化 Markdown 学习进度快照（含已掌握科目、薄弱点、跨科连通关系及同步协议提示词），可直接上传到 NotebookLM 作为来源或粘贴进 Gemini 聊天/Gem。',
+    inputSchema: {
+      saveToFile: z.boolean().optional().describe('是否同时保存为数据目录下的 study_progress_snapshot.md，默认 true'),
+    },
+  },
+  async ({ saveToFile = true } = {}) => {
+    const roadmap = store.load();
+    const summary = store.computeSummary(roadmap);
+    const markdown = generateStudySnapshotMarkdown(roadmap, summary);
+    let savedPath = null;
+    if (saveToFile) {
+      savedPath = path.join(dataDir, 'study_progress_snapshot.md');
+      fs.writeFileSync(savedPath, markdown, 'utf8');
+    }
+    return {
+      content: [
+        {
+          type: 'text',
+          text: (savedPath ? `已导出至：${savedPath}\n\n` : '') + markdown,
+        },
+      ],
+      structuredContent: {
+        ...buildFullPayload(),
+        snapshotMarkdown: markdown,
+        savedPath,
+      },
+    };
+  }
+);
+
+server.registerTool(
+  'import_study_updates',
+  {
+    title: '导入 Gemini 复习结算更新',
+    description:
+      '解析并批量应用从 Gemini 聊天导出的 JSON 进度更新块，同步更新知识点状态、掌握度、笔记、薄弱点与学习日志。',
+    inputSchema: {
+      rawJson: z.string().describe('Gemini 输出的 JSON 字符串（允许带 ```json 代码块包裹）'),
+    },
+  },
+  async ({ rawJson }) => {
+    const cleaned = String(rawJson || '')
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/i, '')
+      .trim();
+    let parsed;
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch (err) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: `JSON 解析失败：${err.message}` }],
+      };
+    }
+
+    const roadmap = store.load();
+    const updates = Array.isArray(parsed.updates) ? parsed.updates : [];
+    const applied = [];
+
+    for (const u of updates) {
+      const node = roadmap.nodes.find((n) => n.id === u.nodeId);
+      if (!node) continue;
+      const parts = [];
+      if (u.status && STATUS_ORDER.includes(u.status) && u.status !== node.status) {
+        parts.push(`${STATUS_LABELS[node.status]}→${STATUS_LABELS[u.status]}`);
+        node.status = u.status;
+      }
+      if (typeof u.mastery === 'number') {
+        const m = Math.max(0, Math.min(100, Math.round(u.mastery)));
+        parts.push(`${m}%`);
+        node.mastery = m;
+      }
+      if (u.appendNote) {
+        const stamp = new Date().toISOString().slice(0, 10);
+        node.notes = node.notes ? `${node.notes}\n[${stamp}][Gemini] ${u.appendNote}` : `[${stamp}][Gemini] ${u.appendNote}`;
+      }
+      if (u.addWeakness) {
+        node.weaknesses = node.weaknesses || [];
+        if (!node.weaknesses.includes(u.addWeakness)) node.weaknesses.push(u.addWeakness);
+      }
+      if (u.removeWeakness) {
+        node.weaknesses = (node.weaknesses || []).filter((w) => w !== u.removeWeakness);
+      }
+      node.lastStudiedAt = new Date().toISOString();
+      applied.push(`${node.title}(${parts.join(' ') || '已更新'})`);
+    }
+
+    const summaryMsg = parsed.sessionSummary
+      ? `[Gemini 同步] ${parsed.sessionSummary}${applied.length ? `（更新：${applied.join('、')}）` : ''}`
+      : `[Gemini 同步] 批量更新 ${applied.length} 个知识点：${applied.join('、')}`;
+
+    store.appendLog(roadmap, 'user', 'gemini_sync', summaryMsg);
+    store.save(roadmap);
+
+    return {
+      content: [{ type: 'text', text: `同步成功！${summaryMsg}` }],
       structuredContent: buildFullPayload(),
     };
   }

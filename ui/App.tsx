@@ -35,6 +35,7 @@ export const RoadmapApp: React.FC = () => {
   const [milestoneDrafts, setMilestoneDrafts] = useState<Record<string, string>>({});
   const [logSummary, setLogSummary] = useState<string>('');
   const [logNodeId, setLogNodeId] = useState<string>('');
+  const [importJson, setImportJson] = useState<string>('');
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -218,7 +219,7 @@ export const RoadmapApp: React.FC = () => {
               ['dashboard', '总览'],
               ['graph', '跨科图谱'],
               ['projects', '工程项目'],
-              ['log', '进度日志'],
+              ['log', '同步与日志'],
             ] as [TabKey, string][]
           ).map(([k, label]) => (
             <button
@@ -952,9 +953,97 @@ export const RoadmapApp: React.FC = () => {
           </div>
         )}
 
-        {/* === LOG === */}
+        {/* === LOG & GEMINI / NOTEBOOKLM SYNC === */}
         {tab === 'log' && (
           <>
+            <section className="card">
+              <div className="section-title">
+                <span>🔄 Gemini 网页版 / NotebookLM 靶向复习同步</span>
+              </div>
+              <p style={{ fontSize: 12, color: 'var(--text-2)', marginBottom: 10 }}>
+                导出含「已掌握科目 + 薄弱点 + 跨科连通关系 + 同步协议」的 Markdown 快照：直接拖进 <strong>NotebookLM</strong> 当来源让它按薄弱点出题/生成播客，或粘贴到 <strong>Gemini 聊天/Gem</strong>，复习完再把 Gemini 输出的 JSON 贴回下方一键回写。
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                <button
+                  className="btn btn-primary"
+                  onClick={async () => {
+                    if (!appRef.current) return;
+                    setSaving(true);
+                    try {
+                      const res = (await appRef.current.callServerTool({
+                        name: 'export_study_snapshot',
+                        arguments: { saveToFile: true },
+                      })) as any;
+                      const md = res?.structuredContent?.snapshotMarkdown || '';
+                      if (md && navigator.clipboard?.writeText) {
+                        await navigator.clipboard.writeText(md);
+                        showToast('✓ 已复制复习快照（可直接贴进 Gemini / NotebookLM）');
+                      } else {
+                        showToast('✓ 已导出快照到数据目录');
+                      }
+                    } catch {
+                      showToast('导出失败', true as any);
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                >
+                  📋 复制复习快照（Gemini / NotebookLM）
+                </button>
+                <button
+                  className="btn"
+                  onClick={async () => {
+                    if (!appRef.current) return;
+                    setSaving(true);
+                    try {
+                      const res = (await appRef.current.callServerTool({
+                        name: 'export_study_snapshot',
+                        arguments: { saveToFile: true },
+                      })) as any;
+                      const md = res?.structuredContent?.snapshotMarkdown || '';
+                      if (md) {
+                        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'study_progress_snapshot.md';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        showToast('✓ 已下载 study_progress_snapshot.md');
+                      }
+                    } catch {
+                      showToast('下载失败');
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                >
+                  ⬇️ 下载 .md 文件（拖进 NotebookLM 来源）
+                </button>
+              </div>
+              <textarea
+                className="textarea"
+                placeholder={'复习完后，把 Gemini 输出的 JSON 更新块粘贴到这里，点击下方按钮一键同步进度…'}
+                value={importJson}
+                onChange={(e) => setImportJson(e.target.value)}
+              />
+              <button
+                className="btn btn-sm"
+                style={{ marginTop: 6 }}
+                onClick={async () => {
+                  if (!importJson.trim()) return;
+                  await callToolAndRefresh(
+                    'import_study_updates',
+                    { rawJson: importJson },
+                    '✓ 已同步 Gemini 复习进度！'
+                  );
+                  setImportJson('');
+                }}
+              >
+                📥 一键回写 Gemini 复习进度
+              </button>
+            </section>
+
             <section className="card">
               <div className="section-title">快速学习打卡 / 复盘记录</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

@@ -52,8 +52,13 @@
    - `backend`：Go / Java 后端开发与高并发系统
    - `ai-algo`：AI / 大模型算法与应用工程
    - 也可以直接对 Antigravity 说：*“根据我的专业和求职目标，帮我定制一套学习知识图谱”*。
-5. **100% 本地隐私存储，零云端依赖**
-   - 所有进度保存在 Antigravity 分配的 `${PLUGIN_DATA}/roadmap.json`，每次写入自动备份 `roadmap.backup.json`。
+5. **🔄 v1.1 新增：Gemini 网页版 & NotebookLM 靶向复习同步**
+   - 在看板的 **「同步与日志」** 页点击 **一键复制 / 下载 `.md` 快照**（或调用 `export_study_snapshot`），生成包含「已掌握科目 + 薄弱点 + 跨科连通关系 + 同步协议」的 `study_progress_snapshot.md`。
+   - **配合 NotebookLM**：直接和课程 PPT / 教材 PDF 一起拖进 NotebookLM 来源，让它跳过你已掌握的内容，专门针对你的薄弱点生成播客、学习指南与测验题。
+   - **配合 Gemini 聊天 / Gem**：粘贴快照开启复习，结束时让 Gemini 按协议输出 JSON 更新块，粘回看板点击 **「一键回写」**（或调用 `import_study_updates`）即可自动同步图谱。
+6. **100% 本地隐私存储，兼容所有标准 MCP 客户端**
+   - 所有进度保存在 `${PLUGIN_DATA}/roadmap.json`，每次写入自动备份。
+   - 服务端遵循标准 **Model Context Protocol (MCP)**：除了 Antigravity 原生支持交互式看板外，**Cursor、Claude Desktop、Gemini CLI、DSH（DeepSeek Harness）** 等任何支持 MCP 的客户端，只要配置 `node server/index.mjs` 都能直接读写同一份知识图谱！
 
 ---
 

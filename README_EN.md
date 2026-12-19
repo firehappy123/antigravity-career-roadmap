@@ -19,7 +19,8 @@ An **Antigravity MCP App Plugin** that turns your study plan and engineering pro
 - **Engineering Projects & Resume STAR Metrics**: Track project milestones linked to knowledge nodes and log before/after benchmark metrics.
 - **Progress-Aware AI Tutoring**: Bundled `rules/AGENTS.md` guides Antigravity to check your current mastery before explaining concepts or running mock interviews, and automatically update your progress afterwards.
 - **3 Built-in Templates**: `cpp-edge` (C++ Systems & Edge AI), `backend` (Go/Java High-Concurrency Backend), and `ai-algo` (LLM / AI Engineering), plus full AI customization.
-- **100% Local**: Stored in `${PLUGIN_DATA}/roadmap.json` with automatic backup on every write.
+- **v1.1 Gemini Web & NotebookLM Sync**: One-click export of a structured `study_progress_snapshot.md` (mastered subjects, weaknesses, cross-subject links, and sync protocol) to drop into **NotebookLM** Sources or paste into **Gemini / Gems**, plus one-click JSON import back into your graph.
+- **100% Local & Standard MCP Compatible**: Stored locally in `${PLUGIN_DATA}/roadmap.json`. Works natively as an MCP App in Antigravity, and as a standard MCP server in Cursor, Claude Desktop, Gemini CLI, or any MCP-compatible client.
 
 ## Quick Install
 

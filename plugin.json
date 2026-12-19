@@ -1,7 +1,7 @@
 {
   "name": "career-roadmap",
   "displayName": "学习与工程进度",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An Antigravity MCP App plugin for cross-subject knowledge graph, engineering project milestones, and progress-aware AI tutoring.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
